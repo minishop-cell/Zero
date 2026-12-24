@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "",
+  "Category": "Games",
+  "Description": "ZERO - The Descent, a third-person dark fantasy action RPG.",
+  "Modules": [
+    {
+      "Name": "Zero",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
