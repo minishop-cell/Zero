@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d12">
+<title>ZERO — The Descent</title>
+<style>
+:root{color-scheme:dark;--gold:#e5c27c;--paper:#ece4d5;--muted:#a9a49d;--panel:rgba(9,13,17,.82);--line:rgba(227,201,146,.24)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10171a;color:var(--paper);font:14px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;user-select:none}canvas{display:block;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none}.panel{background:linear-gradient(145deg,rgba(13,17,20,.9),rgba(8,11,14,.7));border:1px solid var(--line);box-shadow:0 12px 40px #0005, inset 0 1px #fff08;backdrop-filter:blur(10px)}
+#brand{position:absolute;top:24px;left:28px;display:flex;align-items:center;gap:12px}.sigil{width:34px;height:34px;border:1px solid #d5b46d;display:grid;place-items:center;color:var(--gold);transform:rotate(45deg);font:18px Georgia}.sigil span{transform:rotate(-45deg)}.brandtxt{font:12px Georgia;letter-spacing:4px;color:#e5d4ae}.brandtxt small{display:block;color:#a6a097;letter-spacing:2px;font:9px system-ui;margin-top:3px}
+#hero{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:min(310px,42vw);padding:11px 16px}.name{display:flex;justify-content:space-between;align-items:baseline;font:15px Georgia;letter-spacing:1.5px}.name small{font:10px system-ui;color:var(--gold);letter-spacing:1px}.meter{height:5px;background:#ffffff13;margin-top:7px;overflow:hidden}.meter i{height:100%;width:100%;display:block;transition:width .18s}.hp i{background:linear-gradient(90deg,#8f2936,#e45b54)}.xp i{background:linear-gradient(90deg,#98743b,#ecd18d)}
+#quest{position:absolute;top:22px;right:26px;width:230px;padding:13px 15px}.eyebrow{font-size:9px;letter-spacing:2px;color:var(--gold);text-transform:uppercase}.qtitle{font:17px Georgia;margin:5px 0}.qcopy{font-size:11px;color:#b9b2a7}.qcount{color:var(--gold);font-variant-numeric:tabular-nums}
+#bottom{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:flex-end}.skill{position:relative;width:65px;height:65px;padding:7px 5px 5px;text-align:center;border:1px solid #d7bd803d;background:linear-gradient(145deg,#222629d9,#101316e8);color:#e8dfcb;cursor:pointer;pointer-events:auto;box-shadow:0 8px 26px #0006;transition:transform .12s,border .12s}.skill:hover{transform:translateY(-3px);border-color:#e4c57b}.skill .key{position:absolute;top:4px;left:6px;color:#c7a969;font-size:9px}.skill .icon{display:block;font:22px Georgia;color:#e4cb91;margin:4px 0 2px}.skill small{font-size:9px;color:#c7c0b3}.skill.locked{opacity:.48}.skill .veil{display:none;position:absolute;inset:0;background:#050609c9;place-items:center;font-size:17px;color:#e8c984}.skill.cool .veil{display:grid}
+#help{position:absolute;left:27px;bottom:27px;color:#b8b2a8;font-size:10px;letter-spacing:.3px;text-shadow:0 2px 6px #000}.keycap{border:1px solid #ffffff36;padding:3px 6px;color:#eee2c3;margin-right:4px}
+#toast{position:absolute;top:24%;left:50%;transform:translate(-50%,-10px);opacity:0;transition:.3s;font:20px Georgia;letter-spacing:2px;color:#f2d89e;text-shadow:0 2px 14px #000;text-align:center}.show{opacity:1!important;transform:translate(-50%,0)!important}
+#overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#10181785,#06090df2 78%);transition:opacity .55s;pointer-events:auto}.intro{width:min(600px,90vw);text-align:center;padding:34px 28px}.overline{font-size:10px;letter-spacing:5px;color:#cfb879}.title{font:clamp(54px,11vw,92px)/.95 Georgia,serif;letter-spacing:12px;margin:12px 0 8px;color:#ede4cf;text-shadow:0 4px 30px #c28c3d33}.subtitle{font:16px Georgia;color:#c4b8a0;letter-spacing:2px}.rule{height:1px;width:170px;background:linear-gradient(90deg,transparent,#c2a15d,transparent);margin:23px auto}.intro p{max-width:440px;margin:0 auto 22px;color:#aaa69e;font-size:13px}.start{border:1px solid #dfc27b;background:linear-gradient(120deg,#5a4224,#31271c);color:#fff2cf;padding:13px 24px;font:12px system-ui;letter-spacing:2px;cursor:pointer}.start:hover{filter:brightness(1.25)}.intro .note{font-size:10px;color:#77766f;margin-top:17px}
+#mobile{display:none;position:absolute;bottom:24px;left:18px;width:110px;height:110px;border:1px solid #ffffff35;border-radius:50%;pointer-events:auto;touch-action:none;background:#ffffff0b}
+#damage{position:fixed;inset:0;pointer-events:none;overflow:hidden}.float{position:absolute;font:bold 20px Georgia;text-shadow:0 2px 5px #000;animation:rise .75s ease-out forwards}@keyframes rise{to{transform:translateY(-48px) scale(1.12);opacity:0}}
+@media(max-width:700px){#brand{top:12px;left:12px}.brandtxt{font-size:10px;letter-spacing:2px}.sigil{width:27px;height:27px}#hero{top:67px;width:210px;left:12px;transform:none;padding:8px 10px}#quest{top:12px;right:12px;width:165px;padding:9px}.qtitle{font-size:14px}.qcopy{font-size:10px}#bottom{bottom:15px;left:auto;right:12px;transform:none;gap:4px}.skill{width:55px;height:57px}.skill .icon{font-size:19px}#help{display:none}#mobile{display:block}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div id="brand"><div class="sigil"><span>零</span></div><div class="brandtxt">ZERO<small>THE DESCENT</small></div></div>
+ <div id="hero" class="panel"><div class="name"><span>WANDERER</span><small>LEVEL <b id="level">300</b></small></div><div class="meter hp"><i id="hp"></i></div><div class="meter xp"><i id="xp"></i></div></div>
+ <div id="quest" class="panel"><div class="eyebrow">First Hunt</div><div class="qtitle" id="qtitle">A blight stirs</div><div class="qcopy" id="qcopy">Defeat the creatures haunting this wood.</div><div class="qcopy qcount" id="qcount">0 / 5</div></div>
+ <div id="bottom"></div><div id="help"><span class="keycap">WASD</span> MOVE &nbsp; <span class="keycap">SHIFT</span> SPRINT &nbsp; <span class="keycap">J</span> ATTACK &nbsp; <span class="keycap">K</span> DODGE &nbsp; <span class="keycap">1 2 3</span> SKILLS &nbsp; DRAG TO LOOK</div>
+ <div id="toast"></div><div id="mobile"></div>
+</div><div id="damage"></div>
+<div id="overlay"><div class="intro"><div class="overline">A DARK FANTASY ACTION RPG</div><div class="title">ZERO</div><div class="subtitle">THE DESCENT</div><div class="rule"></div><p>In a forest forgotten by the living, the first hunt begins. Draw your blade. Descend from level 300 toward the silence at the bottom.</p><button id="start" class="start">BEGIN THE DESCENT</button><div class="note">A browser-playable prototype · best with a keyboard and mouse</div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const $=id=>document.getElementById(id), clamp=THREE.MathUtils.clamp;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x101918); scene.fog=new THREE.FogExp2(0x101918,.018);
+const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.65)); renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12; document.body.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9ab8bd,0x141717,1.15));
+const moon=new THREE.DirectionalLight(0xd1d7c3,2.4); moon.position.set(-14,24,11); moon.castShadow=true; moon.shadow.mapSize.set(1024,1024); Object.assign(moon.shadow.camera,{left:-28,right:28,top:28,bottom:-28}); scene.add(moon);
+const warm=new THREE.PointLight(0xe4a45f,18,23,2); warm.position.set(1,4,-4); scene.add(warm);
+const mat=(c,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+const mats={bark:mat(0x302a27),bark2:mat(0x413730),leaf:mat(0x1d3430),leaf2:mat(0x29413a),moss:mat(0x3e5545),stone:mat(0x424746),stone2:mat(0x565956),gold:mat(0xb59051,.38,.55),cloth:mat(0x242d38),red:mat(0x722d34),skin:mat(0xe1bda0),hair:mat(0x282630),steel:mat(0xc5c8c0,.24,.8),eye:new THREE.MeshBasicMaterial({color:0x79d4d0}),eyeRed:new THREE.MeshBasicMaterial({color:0xff5d47}),glow:new THREE.MeshBasicMaterial({color:0xb6dfd0})};
+function mesh(parent,geo,material,pos=[0,0,0],scale=null){const o=new THREE.Mesh(geo,material);o.position.set(...pos);if(scale)o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function group(parent,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g}
+const ground=mesh(scene,new THREE.PlaneGeometry(180,180),mat(0x29352f),[0,-.12,0]);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
+// Broken earth patches and a winding, moonlit trail.
+for(let i=0;i<120;i++){let x=(Math.random()-.5)*95,z=(Math.random()-.5)*95;if(Math.abs(x)<4&&z<10&&z>-24)continue;const r=.18+Math.random()*.75;mesh(scene,new THREE.DodecahedronGeometry(r,0),i%4?mats.stone:mats.moss,[x,-.08,z],[1,.17,.8])}
+const pathmat=mat(0x555348);const path=mesh(scene,new THREE.PlaneGeometry(5.4,64),pathmat,[0,-.055,-19]);path.rotation.x=-Math.PI/2;
+// Old forest: layered canopy silhouettes, exposed roots and a few luminous motes.
+const trees=[];
+for(let i=0;i<76;i++){
+ let a=Math.random()*Math.PI*2,r=12+Math.random()*40,x=Math.sin(a)*r,z=Math.cos(a)*r;
+ if(Math.abs(x)<6&&z<12&&z>-28)continue;
+ const h=5+Math.random()*6,root=group(scene,x,0,z);root.rotation.y=Math.random()*6;
+ mesh(root,new THREE.CylinderGeometry(.28,.65,h,7),i%3?mats.bark:mats.bark2,[0,h/2,0]);
+ for(let k=0;k<3;k++){let y=h*.53+k*h*.19;const crown=mesh(root,new THREE.DodecahedronGeometry(2.1-k*.26,1),k%2?mats.leaf:mats.leaf2,[0,y,0],[1,.8,1]);crown.rotation.y=Math.random()*3}
+ for(let k=0;k<4;k++){const branch=mesh(root,new THREE.CylinderGeometry(.07,.18,2.1,5),mats.bark2,[Math.sin(k*1.57)*.8,h*.68,Math.cos(k*1.57)*.8]);branch.rotation.z=Math.sin(k*1.57)*.7;branch.rotation.x=Math.cos(k*1.57)*.7}
+ trees.push(root)
+}
+// Ruined gate framing the road ahead.
+for(const side of [-1,1]){mesh(scene,new THREE.BoxGeometry(.8,7,.9),mats.stone,[side*4,3.5,-25]);mesh(scene,new THREE.BoxGeometry(1.8,.65,1.2),mats.stone2,[side*4,7,-25]);}
+mesh(scene,new THREE.BoxGeometry(8.7,.7,1),mats.stone2,[0,8,-25]);
+// Mossy boulders and fallen crypt stones around the trail.
+for(let i=0;i<28;i++){const x=(Math.random()<.5?-1:1)*(5+Math.random()*22),z=5-Math.random()*48,r=.5+Math.random()*1.8;const rock=mesh(scene,new THREE.DodecahedronGeometry(r,1),i%3?mats.stone:mats.moss,[x,r*.55,z],[1,.75,1.2]);rock.rotation.set(Math.random(),Math.random(),Math.random())}
+// Atmospheric ground haze made from soft, transparent layered discs.
+const hazeMat=new THREE.MeshBasicMaterial({color:0x99b9a2,transparent:true,opacity:.035,depthWrite:false});
+for(let i=0;i<8;i++){const h=mesh(scene,new THREE.CircleGeometry(7+i*.5,32),hazeMat.clone(),[(Math.random()-.5)*20,.03,(Math.random()-.5)*50]);h.rotation.x=-Math.PI/2;h.material.opacity=.018+Math.random()*.025}
+
+function makeHero(){
+ const root=group(scene), model=group(root);
+ // Caped wanderer silhouette with fitted coat, layered pauldron, face and hair.
+ mesh(model,new THREE.CapsuleGeometry(.39,.66,5,10),mats.cloth,[0,1.22,0]);
+ mesh(model,new THREE.SphereGeometry(.43,12,10),mats.red,[0,1.05,-.08],[1,.44,.8]);
+ mesh(model,new THREE.CylinderGeometry(.22,.38,.35,8),mats.gold,[0,1.55,0]);
+ mesh(model,new THREE.SphereGeometry(.26,18,14),mats.skin,[0,2.03,0]);
+ mesh(model,new THREE.SphereGeometry(.275,14,9,0,Math.PI*2,0,Math.PI*.56),mats.hair,[0,2.1,-.03]);
+ for(let s of [-1,1]){
+  mesh(model,new THREE.SphereGeometry(.045,8,8),mats.eye,[s*.105,2.04,.22],[1,1.3,.45]);
+  const lock=mesh(model,new THREE.ConeGeometry(.12,.48,5),mats.hair,[s*.16,1.9,.13]);lock.rotation.x=-.28;lock.rotation.z=s*.2;
+  mesh(model,new THREE.SphereGeometry(.23,10,8),mats.gold,[s*.39,1.55,0],[1,.8,1]);
+ }
+ mesh(model,new THREE.ConeGeometry(.07,.22,5),mats.gold,[0,1.78,.26]);
+ const cape=mesh(model,new THREE.BufferGeometry(),mats.red); // replaced with a tapered cape mesh below
+ model.remove(cape);
+ const capeGeo=new THREE.BufferGeometry();capeGeo.setAttribute('position',new THREE.Float32BufferAttribute([-.3,1.55,-.25,.3,1.55,-.25,-.58,.15,-.3,.58,.15,-.3,0,.1,-.34],3));capeGeo.setIndex([0,2,1,1,2,3,2,4,3,1,3,4]);capeGeo.computeVertexNormals();
+ const capeMesh=mesh(model,capeGeo,new THREE.MeshStandardMaterial({color:0x632a32,roughness:1,side:THREE.DoubleSide}),[0,0,0]);capeMesh.castShadow=true;
+ const arms=[],legs=[];
+ for(const s of [-1,1]){
+  const arm=group(model,s*.42,1.55,0);mesh(arm,new THREE.CapsuleGeometry(.105,.43,4,8),mats.cloth,[0,-.26,0]);mesh(arm,new THREE.SphereGeometry(.13,8,8),mats.gold,[0,-.05,0]);arms.push(arm);
+  const leg=group(model,s*.16,.82,0);mesh(leg,new THREE.CapsuleGeometry(.14,.55,4,8),mats.cloth,[0,-.36,0]);mesh(leg,new THREE.BoxGeometry(.26,.16,.42),mats.bark2,[0,-.72,.08]);legs.push(leg)
+ }
+ const sword=group(arms[0],0,-.55,.05);mesh(sword,new THREE.CylinderGeometry(.025,.034,.72,6),mats.steel,[0,-.36,.1]);mesh(sword,new THREE.BoxGeometry(.3,.06,.09),mats.gold,[0,-.08,.1]);mesh(sword,new THREE.CylinderGeometry(.035,.035,.28,6),mats.bark,[0,.08,.1]);
+ return {root,model,cape:capeMesh,arms,legs,sword}
+}
+const hero=makeHero();hero.root.position.set(0,0,0);
+
+function makeEnemy(type=0){
+ const root=group(scene),body=group(root),hue=type===0?0x4b5148:type===1?0x3b4146:0x342c42;
+ const hide=mat(hue),dark=mat(type===2?0x211c2b:0x272b2c),glow=type===2?mats.eye:mats.eyeRed,legs=[];
+ if(type===0){
+  mesh(body,new THREE.SphereGeometry(.52,12,10),hide,[0,.75,0],[.85,.9,1.45]);mesh(body,new THREE.SphereGeometry(.34,12,10),hide,[0,1.18,.82],[1,1,.95]);mesh(body,new THREE.ConeGeometry(.16,.42,5),dark,[-.2,1.52,.68]);mesh(body,new THREE.ConeGeometry(.16,.42,5),dark,[.2,1.52,.68]);mesh(body,new THREE.SphereGeometry(.055,8,8),glow,[-.13,1.2,1.1]);mesh(body,new THREE.SphereGeometry(.055,8,8),glow,[.13,1.2,1.1]);
+  for(let s of [-1,1])for(let z of [-.52,.53])legs.push(mesh(body,new THREE.CapsuleGeometry(.1,.45,4,7),dark,[s*.28,.34,z]));
+ } else {
+  mesh(body,new THREE.DodecahedronGeometry(.66,1),hide,[0,1.05,0],[1,1.3,.8]);mesh(body,new THREE.SphereGeometry(.36,12,10),hide,[0,1.95,.05]);mesh(body,new THREE.SphereGeometry(.11,8,8),glow,[-.14,1.98,.34]);mesh(body,new THREE.SphereGeometry(.11,8,8),glow,[.14,1.98,.34]);
+  for(let s of [-1,1]){mesh(body,new THREE.DodecahedronGeometry(.36),hide,[s*.72,1.25,0],[1.3,1.4,.8]);legs.push(mesh(body,new THREE.CapsuleGeometry(.15,.55,4,7),dark,[s*.25,.35,0]));}
+ }
+ root.scale.setScalar(type===1?1.18:1);
+ const angle=Math.random()*Math.PI*2,r=9+Math.random()*12;root.position.set(Math.sin(angle)*r,0,-5-Math.random()*22);
+ const enemy={root,body,legs,type,hp:type===1?95:58,max:type===1?95:58,attack:12,cd:.5+Math.random()*2,hit:0,wind:0,phase:Math.random()*6,speed:type===1?1.7:2.55,dead:false};
+ enemies.push(enemy);return enemy
+}
+let enemies=[],particles=[],numbers=[],time=0,started=false,level=300,xp=0,hp=100,kills=0,combo=0,comboUntil=0,attack=0,attackDuration=.42,attackHit=false,dodge=0,dodgeReady=0,skills={a:0,f:0,m:0},questDone=false;
+for(let i=0;i<7;i++)makeEnemy(i%3===0?1:0);
+const abilityList=[{key:'J',name:'Steel',icon:'⚔',id:'attack'},{key:'K',name:'Dodge',icon:'↗',id:'dodge'},{key:'1',name:'Sword Aura',icon:'✧',id:'a',unlock:299},{key:'2',name:'Frost Nova',icon:'❄',id:'f',unlock:295},{key:'3',name:'Meteor',icon:'☄',id:'m',unlock:290}];
+for(const a of abilityList){const b=document.createElement('button');b.className='skill';b.innerHTML=`<span class="key">${a.key}</span><span class="icon">${a.icon}</span><small>${a.name}</small><span class="veil"></span>`;b.onclick=()=>action(a.id);$('bottom').append(b);a.button=b}
+const toast=(text)=>{$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),1900)};
+function updateHud(){
+ $('level').textContent=level;$('hp').style.width=hp+'%';$('xp').style.width=xp+'%';
+ if(questDone){$('qtitle').textContent='The gate is silent';$('qcopy').textContent='The first hunt is complete. More of the descent lies below.';$('qcount').textContent='HUNT COMPLETE'}
+ else {$('qcount').innerHTML=`<b>${kills}</b> / 5`;$('qtitle').textContent='A blight stirs'}
+ for(const a of abilityList){const b=a.button,locked=a.unlock&&level>a.unlock,cd=skills[a.id]||0;b.classList.toggle('locked',!!locked);b.classList.toggle('cool',cd>0);b.querySelector('.veil').textContent=locked?'LOCK':cd>0?cd.toFixed(1):''}
+}
+function floatText(position,text,color='#ffdb86'){
+ const p=position.clone().project(camera),el=document.createElement('div');el.className='float';el.textContent=text;el.style.left=((p.x+1)*innerWidth/2)+'px';el.style.top=((1-p.y)*innerHeight/2)+'px';el.style.color=color;$('damage').append(el);setTimeout(()=>el.remove(),800)
+}
+function burst(pos,color=0xe6bf74,count=14,power=5){
+ for(let i=0;i<count;i++){const o=mesh(scene,new THREE.IcosahedronGeometry(.045+Math.random()*.045),new THREE.MeshBasicMaterial({color,transparent:true}),pos.toArray());const vel=new THREE.Vector3((Math.random()-.5)*power,Math.random()*power*.8,(Math.random()-.5)*power);particles.push({o,vel,life:.45+Math.random()*.35,max:.8})}
+}
+function ring(pos,color=0xd6c17e){
+ const o=mesh(scene,new THREE.RingGeometry(.8,1,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}),[pos.x,.12,pos.z]);o.rotation.x=-Math.PI/2;particles.push({o,life:.5,max:.5,ring:true})
+}
+function hurt(enemy,damage){
+ if(enemy.dead)return;enemy.hp-=damage;enemy.hit=.19;floatText(enemy.root.position.clone().add(new THREE.Vector3(0,2.3,0)),String(Math.round(damage)));
+ burst(enemy.root.position.clone().add(new THREE.Vector3(0,1,0)),0xf0c675,8,4);
+ if(enemy.hp<=0){enemy.dead=true;burst(enemy.root.position.clone().add(new THREE.Vector3(0,1,0)),0x91c5a5,26,7);scene.remove(enemy.root);kills++;xp+=20;
+  while(xp>=100&&level>0){xp-=100;level--;toast(`DESCENDED — LEVEL ${level}`)}
+  if(Math.random()<.28){toast('WRAITHFANG — weapon found');}
+  if(kills>=5&&!questDone){questDone=true;toast('THE FIRST HUNT IS COMPLETE');}
+  updateHud();return true}return false
+}
+function nearestEnemy(max=14){let best=null,dist=max;for(const e of enemies){if(e.dead)continue;const d=e.root.position.distanceTo(hero.root.position);if(d<dist){best=e;dist=d}}return best}
+function targetEnemy(max=5,arc=.2){
+ const f=new THREE.Vector3(Math.sin(hero.root.rotation.y),0,Math.cos(hero.root.rotation.y));let best=null,score=Infinity;
+ for(const e of enemies){if(e.dead)continue;const d=e.root.position.clone().sub(hero.root.position),l=d.length();if(l>max)continue;const dot=f.dot(d.normalize());if(dot<arc)continue;const s=l-dot*1.5;if(s<score){score=s;best=e}}
+ return best
+}
+function action(id){
+ if(!started)return;
+ if(id==='dodge'){if(time<dodgeReady)return;dodge=.35;dodgeReady=time+1.05;return}
+ if(id==='attack'){
+  if(attack>0)return;combo=time<comboUntil?(combo%3)+1:1;comboUntil=time+.85;attack=attackDuration;attackHit=false;
+  const target=targetEnemy(5,.05);if(target){const dir=target.root.position.clone().sub(hero.root.position);hero.root.rotation.y=Math.atan2(dir.x,dir.z)}
+  return
+ }
+ const cost={a:0,f:0,m:0}[id],unlock={a:299,f:295,m:290}[id],cd={a:5,f:9,m:16}[id];
+ if(level>unlock){toast(`UNLOCKS AT LEVEL ${unlock}`);return}if(time<(skills[id]||0)){return}skills[id]=time+cd;
+ if(id==='a'){
+  ring(hero.root.position,0x7ce5d2);burst(hero.root.position.clone().add(new THREE.Vector3(0,1.2,0)),0x8be4d9,32,8);
+  for(const e of enemies)if(!e.dead&&e.root.position.distanceTo(hero.root.position)<8)hurt(e,45+Math.max(0,300-level)*.12);toast('SWORD AURA')
+ } else if(id==='f'){
+  ring(hero.root.position,0xa9d9fb);for(const e of enemies)if(!e.dead&&e.root.position.distanceTo(hero.root.position)<9){hurt(e,34);e.wind=0;e.cd+=1.2}
+  burst(hero.root.position.clone().add(new THREE.Vector3(0,1,0)),0xb4e3ff,40,9);toast('FROST NOVA')
+ } else {
+  const f=new THREE.Vector3(Math.sin(hero.root.rotation.y),0,Math.cos(hero.root.rotation.y)),point=hero.root.position.clone().addScaledVector(f,8);
+  const orb=mesh(scene,new THREE.IcosahedronGeometry(.58,1),new THREE.MeshBasicMaterial({color:0xff6e33,emissive:0xe94313,emissiveIntensity:2}),[point.x,13,point.z]);
+  particles.push({o:orb,life:.9,max:.9,meteor:true,target:point});ring(point,0xff7844);toast('METEOR')
+ }
+ updateHud()
+}
+const keys={};window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;
+ if(e.code==='KeyJ'||e.code==='Space'||e.code==='Mouse0')action('attack');if(e.code==='KeyK')action('dodge');if(e.code==='Digit1')action('a');if(e.code==='Digit2')action('f');if(e.code==='Digit3')action('m')});
+window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
+let dragging=false,lastX=0,lastY=0,yaw=0,pitch=.12;
+renderer.domElement.addEventListener('pointerdown',e=>{if(!started)return;dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.006;pitch=clamp(pitch+(e.clientY-lastY)*.003,-.15,.42);lastX=e.clientX;lastY=e.clientY});
+renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
+const stick=$('mobile');let stickId=null,stickVec={x:0,y:0};
+stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});
+function moveStick(e){if(stickId!==e.pointerId)return;const r=stick.getBoundingClientRect();stickVec.x=clamp((e.clientX-r.left-r.width/2)/(r.width*.4),-1,1);stickVec.y=clamp((e.clientY-r.top-r.height/2)/(r.height*.4),-1,1)}
+stick.addEventListener('pointermove',moveStick);stick.addEventListener('pointerup',()=>{stickId=null;stickVec={x:0,y:0}});stick.addEventListener('pointercancel',()=>{stickId=null;stickVec={x:0,y:0}});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
+function update(dt){
+ time+=dt;const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-stickVec.y,right=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stickVec.x;
+ let move=new THREE.Vector3(Math.sin(yaw)*forward+Math.cos(yaw)*right,0,Math.cos(yaw)*forward-Math.sin(yaw)*right);const moving=move.lengthSq()>.02;if(moving)move.normalize();
+ const sprint=keys.ShiftLeft||keys.ShiftRight,speed=sprint?7.3:4.5;
+ if(moving&&attack<=0){hero.root.position.addScaledVector(move,speed*dt);hero.root.rotation.y=Math.atan2(move.x,move.z)}
+ if(dodge>0){dodge-=dt;const dir=moving?move:new THREE.Vector3(Math.sin(hero.root.rotation.y),0,Math.cos(hero.root.rotation.y));hero.root.position.addScaledVector(dir,14*dt)}
+ hero.root.position.x=clamp(hero.root.position.x,-39,39);hero.root.position.z=clamp(hero.root.position.z,-47,35);
+ if(moving){for(let i=0;i<2;i++)hero.legs[i].rotation.x=Math.sin(time*(sprint?13:9)+i*Math.PI)*.48;hero.arms[0].rotation.x=Math.sin(time*9)*.18;hero.arms[1].rotation.x=-Math.sin(time*9)*.18;hero.cape.rotation.x=Math.sin(time*8)*.07}
+ else{hero.legs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,9,dt));hero.arms.forEach((a,i)=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,i?-.08:.1,7,dt));hero.model.position.y=Math.sin(time*2)*.025}
+ if(attack>0){attack-=dt;const f=1-attack/attackDuration;hero.arms[0].rotation.x=-2.3*Math.sin(f*Math.PI);hero.arms[0].rotation.z=-.65*Math.sin(f*Math.PI);hero.model.rotation.y=.22*Math.sin(f*Math.PI);
+  if(!attackHit&&f>.43){attackHit=true;const e=targetEnemy(4.6,-.15);if(e)hurt(e,combo===3?49:29);else burst(hero.root.position.clone().add(new THREE.Vector3(Math.sin(hero.root.rotation.y)*1.6,1.3,Math.cos(hero.root.rotation.y)*1.6)),0xd7d8c8,6,2)}
+ }else{hero.model.rotation.y=THREE.MathUtils.damp(hero.model.rotation.y,0,8,dt)}
+ const p=hero.root.position;
+ for(const e of enemies){
+  if(e.dead)continue;e.cd-=dt;e.hit=Math.max(0,e.hit-dt);e.phase+=dt*4;
+  const to=p.clone().sub(e.root.position);to.y=0;const dist=to.length();
+  e.body.position.y=Math.sin(e.phase)*.035+(e.hit>0?.06:0);
+  if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.cd=1.4;if(dist<2.1&&dodge<=0){hp-=e.attack;floatText(p.clone().add(new THREE.Vector3(0,2,0)),`-${e.attack}`,'#ff746c');burst(p.clone().add(new THREE.Vector3(0,1,0)),0xe55d51,12);if(hp<=0){hp=100;hero.root.position.set(0,0,0);toast('YOU RISE AGAIN');}}}}
+  else if(dist<18){e.root.rotation.y=Math.atan2(to.x,to.z);if(dist>1.8){e.root.position.addScaledVector(to.normalize(),e.speed*dt);e.legs.forEach((l,i)=>l.rotation.x=Math.sin(time*9+i*Math.PI)*.45)}else if(e.cd<=0){e.wind=.52;ring(e.root.position,0xa94e4a)}}
+ }
+ enemies=enemies.filter(e=>!e.dead);
+ if(enemies.length<6&&Math.random()<dt*.13)makeEnemy(Math.random()<.35?1:0);
+ for(const k of Object.keys(skills))skills[k]=Math.max(0,skills[k]-dt);
+ for(const f of particles){f.life-=dt;if(f.meteor){const u=1-f.life/f.max;f.o.position.y=13*(1-u)+.7;f.o.rotation.x+=dt*4;if(f.life<=0){burst(f.target,0xff773b,42,12);ring(f.target,0xff8944);for(const e of enemies)if(!e.dead&&e.root.position.distanceTo(f.target)<6)hurt(e,75)}}
+  else if(f.ring){let u=1-f.life/f.max;f.o.scale.setScalar(.3+u*7);f.o.material.opacity=.8*(1-u)}
+  else{f.o.position.addScaledVector(f.vel,dt);f.vel.y-=7*dt;f.o.material.opacity=Math.max(0,f.life/f.max)}}
+ particles=particles.filter(f=>{if(f.life<=0){scene.remove(f.o);f.o.geometry.dispose();if(Array.isArray(f.o.material))f.o.material.forEach(m=>m.dispose());else f.o.material.dispose();return false}return true});
+ updateHud()
+}
+const clock=new THREE.Clock();
+function render(){
+ requestAnimationFrame(render);const dt=Math.min(clock.getDelta(),.04);
+ if(started)update(dt);else time+=dt;
+ const p=hero.root.position,dist=8.5,target=new THREE.Vector3(p.x-Math.sin(yaw)*dist,4.2+pitch*5,p.z-Math.cos(yaw)*dist);
+ camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(p.x,p.y+1.35,p.z);
+ warm.position.set(p.x+3,3,p.z-3);renderer.render(scene,camera)
+}
+render();updateHud();
+$('start').onclick=()=>{$('overlay').style.opacity='0';setTimeout(()=>$('overlay').remove(),600);started=true;renderer.domElement.requestPointerLock?.();toast('THE HUNT BEGINS')};
+</script>
+</body>
+</html>

@@ -1,31 +1,31 @@
-# ZERO – The Descent (Unreal Engine 5)
+# ZERO — The Descent
 
-This repository is the C++ gameplay foundation for a third-person dark-fantasy action RPG. It is not a finished MMORPG or a complete visual game yet. It contains no character, monster, environment, animation, or VFX asset files; those are required for the anime 3D look and need to be added with their licences.
+Browser-playable third-person dark fantasy action RPG prototype, built with Three.js. The playable sample is [`index.html`](index.html); it needs an internet connection to load Three.js from jsDelivr.
 
-## Open the project
+## Try it
 
-1. Install Unreal Engine 5 through the Epic Games Launcher.
-2. Clone or download this repository.
-3. Open `Zero.uproject` in Unreal Editor and allow it to generate project files and compile the C++ module.
-4. Create a level, add a `PlayerStart`, and set the level as the editor startup map. Press Play to test movement and combat logic.
-5. To see the intended art direction, create Blueprint children of `ZeroCharacter` and `ZeroEnemyCharacter`, assign licensed skeletal meshes and animation blueprints, set the player Blueprint as the level's default pawn, and place enemy Blueprint instances in the level.
+After GitHub Pages finishes its first deployment, play at:
 
-The project intentionally does not bundle third-party art. For a first visual pass, use a properly licensed rigged anime character, a matching sword/attack animation set, and one dark-fantasy environment and enemy pack. Import skeletal assets as FBX, retarget animations to the chosen character skeleton, and assign the attack montage to the combat component. Blueprint `OnCombatAction` events are provided for connecting Niagara effects, hit reactions, and skill telegraphs.
+**https://minishop-cell.github.io/Zero/**
 
-## Included gameplay foundation
+For local testing, open `index.html` in a recent browser with internet access, or run a local static server from the repository root (for example `python3 -m http.server 8000`) and visit `http://localhost:8000`.
 
-- Third-person camera, WASD movement, sprint, jump, and dodge.
-- Three-hit sword combo with forward hit detection and optional animation montage.
-- Sword Aura (unlocks at level 299), Frost Nova (295), and Meteor (290), each with cooldowns.
-- Basic enemy pursuit, melee attacks, health, and defeat handling.
-- Descent level setter clamped to 0–300 and Blueprint events for health and combat feedback.
+## Controls
 
-Controls: WASD move, mouse look, Shift sprint, Space jump, K dodge, J or left-click attack, 1–3 skills.
+- WASD / arrow keys: move; Shift: sprint
+- Drag the mouse: orbit the follow camera
+- J or Space: sword attack; K: dodge
+- 1: Sword Aura (unlocks at level 299)
+- 2: Frost Nova (unlocks at level 295)
+- 3: Meteor (unlocks at level 290)
+- Touchscreen: left-side movement pad and skill buttons
 
-## GitHub and testing
+## GitHub Pages
 
-GitHub stores the source and assets; it does not run Unreal Engine projects or host a playable UE5 build like GitHub Pages does for a static HTML game. Build a Windows or Linux package from Unreal Editor to test it outside the editor. Do not commit generated `Binaries`, `Intermediate`, `Saved`, or `DerivedDataCache` folders.
+The included Actions workflow publishes `index.html` to GitHub Pages when it changes on `main`. Enable Pages in **Settings → Pages → Build and deployment → Source: GitHub Actions** if it is not already enabled. The first deployment can take a few minutes; its status and final URL appear under the repository's Actions tab.
 
-## Current limitations
+## Prototype scope
 
-This is a single-player prototype foundation. It has no multiplayer networking, accounts, quest system, loot persistence, production UI, final level, or art assets. The previous HTML prototype is a design reference and is not part of the Unreal runtime.
+The sample includes a forest scene, third-person movement/camera, procedural stylized hero and enemies, melee hit detection, three skills, enemy pursuit/attacks, health, and a first hunt. It is a single-player prototype, not an MMORPG. Art is generated from code rather than production anime models or hand-authored assets; the browser build does not use or require Unreal Engine.
+
+`Zero.uproject` and `Source/` are an earlier Unreal Engine C++ experiment and are not used by the browser game.
