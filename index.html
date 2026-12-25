@@ -30,8 +30,8 @@
  <div id="toast"></div><div id="mobile"></div>
 </div><div id="damage"></div>
 <div id="overlay"><div class="intro"><div class="overline">A DARK FANTASY ACTION RPG</div><div class="title">ZERO</div><div class="subtitle">THE DESCENT</div><div class="rule"></div><p>In a forest forgotten by the living, the first hunt begins. Draw your blade. Descend from level 300 toward the silence at the bottom.</p><button id="start" class="start">BEGIN THE DESCENT</button><div class="note">A browser-playable prototype · best with a keyboard and mouse</div></div></div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
 
 const $=id=>document.getElementById(id), clamp=THREE.MathUtils.clamp;
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x101918); scene.fog=new THREE.FogExp2(0x101918,.018);
