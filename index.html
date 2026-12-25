@@ -15,7 +15,7 @@
 #bottom{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:flex-end}.skill{position:relative;width:65px;height:65px;padding:7px 5px 5px;text-align:center;border:1px solid #d7bd803d;background:linear-gradient(145deg,#222629d9,#101316e8);color:#e8dfcb;cursor:pointer;pointer-events:auto;box-shadow:0 8px 26px #0006;transition:transform .12s,border .12s}.skill:hover{transform:translateY(-3px);border-color:#e4c57b}.skill .key{position:absolute;top:4px;left:6px;color:#c7a969;font-size:9px}.skill .icon{display:block;font:22px Georgia;color:#e4cb91;margin:4px 0 2px}.skill small{font-size:9px;color:#c7c0b3}.skill.locked{opacity:.48}.skill .veil{display:none;position:absolute;inset:0;background:#050609c9;place-items:center;font-size:17px;color:#e8c984}.skill.cool .veil{display:grid}
 #help{position:absolute;left:27px;bottom:27px;color:#b8b2a8;font-size:10px;letter-spacing:.3px;text-shadow:0 2px 6px #000}.keycap{border:1px solid #ffffff36;padding:3px 6px;color:#eee2c3;margin-right:4px}
 #toast{position:absolute;top:24%;left:50%;transform:translate(-50%,-10px);opacity:0;transition:.3s;font:20px Georgia;letter-spacing:2px;color:#f2d89e;text-shadow:0 2px 14px #000;text-align:center}.show{opacity:1!important;transform:translate(-50%,0)!important}
-#overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#10181785,#06090df2 78%);transition:opacity .55s;pointer-events:auto}.intro{width:min(600px,90vw);text-align:center;padding:34px 28px}.overline{font-size:10px;letter-spacing:5px;color:#cfb879}.title{font:clamp(54px,11vw,92px)/.95 Georgia,serif;letter-spacing:12px;margin:12px 0 8px;color:#ede4cf;text-shadow:0 4px 30px #c28c3d33}.subtitle{font:16px Georgia;color:#c4b8a0;letter-spacing:2px}.rule{height:1px;width:170px;background:linear-gradient(90deg,transparent,#c2a15d,transparent);margin:23px auto}.intro p{max-width:440px;margin:0 auto 22px;color:#aaa69e;font-size:13px}.start{border:1px solid #dfc27b;background:linear-gradient(120deg,#5a4224,#31271c);color:#fff2cf;padding:13px 24px;font:12px system-ui;letter-spacing:2px;cursor:pointer}.start:hover{filter:brightness(1.25)}.intro .note{font-size:10px;color:#77766f;margin-top:17px}
+#overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#10181785,#06090df2 78%);transition:opacity .55s;pointer-events:auto}.intro{width:min(600px,90vw);text-align:center;padding:34px 28px}.overline{font-size:10px;letter-spacing:5px;color:#cfb879}.title{font:clamp(54px,11vw,92px)/.95 Georgia,serif;letter-spacing:12px;margin:12px 0 8px;color:#ede4cf;text-shadow:0 4px 30px #c28c3d33}.subtitle{font:16px Georgia;color:#c4b8a0;letter-spacing:2px}.rule{height:1px;width:170px;background:linear-gradient(90deg,transparent,#c2a15d,transparent);margin:23px auto}.intro p{max-width:440px;margin:0 auto 22px;color:#aaa69e;font-size:13px}.start{border:1px solid #dfc27b;background:linear-gradient(120deg,#5a4224,#31271c);color:#fff2cf;padding:13px 24px;font:12px system-ui;letter-spacing:2px;cursor:pointer}.start:hover{filter:brightness(1.25)}.start:disabled{opacity:.45;cursor:not-allowed}.intro .note{font-size:10px;color:#77766f;margin-top:17px}
 #mobile{display:none;position:absolute;bottom:24px;left:18px;width:110px;height:110px;border:1px solid #ffffff35;border-radius:50%;pointer-events:auto;touch-action:none;background:#ffffff0b}
 #damage{position:fixed;inset:0;pointer-events:none;overflow:hidden}.float{position:absolute;font:bold 20px Georgia;text-shadow:0 2px 5px #000;animation:rise .75s ease-out forwards}@keyframes rise{to{transform:translateY(-48px) scale(1.12);opacity:0}}
 @media(max-width:700px){#brand{top:12px;left:12px}.brandtxt{font-size:10px;letter-spacing:2px}.sigil{width:27px;height:27px}#hero{top:67px;width:210px;left:12px;transform:none;padding:8px 10px}#quest{top:12px;right:12px;width:165px;padding:9px}.qtitle{font-size:14px}.qcopy{font-size:10px}#bottom{bottom:15px;left:auto;right:12px;transform:none;gap:4px}.skill{width:55px;height:57px}.skill .icon{font-size:19px}#help{display:none}#mobile{display:block}}
@@ -30,10 +30,12 @@
  <div id="toast"></div><div id="mobile"></div>
 </div><div id="damage"></div>
 <div id="overlay"><div class="intro"><div class="overline">A DARK FANTASY ACTION RPG</div><div class="title">ZERO</div><div class="subtitle">THE DESCENT</div><div class="rule"></div><p>In a forest forgotten by the living, the first hunt begins. Draw your blade. Descend from level 300 toward the silence at the bottom.</p><button id="start" class="start">BEGIN THE DESCENT</button><div class="note">A browser-playable prototype · best with a keyboard and mouse</div></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vendor/three-r128.min.js"></script>
 <script>
 
-const $=id=>document.getElementById(id), clamp=THREE.MathUtils.clamp;
+const $=id=>document.getElementById(id);
+if(!window.THREE){$('start').disabled=true;document.querySelector('.note').textContent='The bundled 3D engine failed to load. Reload the page and try again.';throw new Error('Bundled Three.js failed to load')}
+const clamp=THREE.MathUtils.clamp;
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x101918); scene.fog=new THREE.FogExp2(0x101918,.018);
 const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.1,180);
 const renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
@@ -47,6 +49,14 @@ const mat=(c,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughne
 const mats={bark:mat(0x302a27),bark2:mat(0x413730),leaf:mat(0x1d3430),leaf2:mat(0x29413a),moss:mat(0x3e5545),stone:mat(0x424746),stone2:mat(0x565956),gold:mat(0xb59051,.38,.55),cloth:mat(0x242d38),red:mat(0x722d34),skin:mat(0xe1bda0),hair:mat(0x282630),steel:mat(0xc5c8c0,.24,.8),eye:new THREE.MeshBasicMaterial({color:0x79d4d0}),eyeRed:new THREE.MeshBasicMaterial({color:0xff5d47}),glow:new THREE.MeshBasicMaterial({color:0xb6dfd0})};
 function mesh(parent,geo,material,pos=[0,0,0],scale=null){const o=new THREE.Mesh(geo,material);o.position.set(...pos);if(scale)o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function group(parent,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g}
+function capsuleGeometry(radius,length,radialSegments=8,capSegments=4){
+ const points=[];
+ for(let i=0;i<=capSegments;i++){const angle=-Math.PI/2+(Math.PI/2)*i/capSegments;points.push(new THREE.Vector2(radius*Math.cos(angle),-length/2+radius*Math.sin(angle)))}
+ points.push(new THREE.Vector2(radius,length/2));
+ for(let i=1;i<=capSegments;i++){const angle=(Math.PI/2)*i/capSegments;points.push(new THREE.Vector2(radius*Math.cos(angle),length/2+radius*Math.sin(angle)))}
+ return new THREE.LatheGeometry(points,radialSegments)
+}
+const damp=(current,target,lambda,dt)=>THREE.MathUtils.lerp(current,target,1-Math.exp(-lambda*dt));
 const ground=mesh(scene,new THREE.PlaneGeometry(180,180),mat(0x29352f),[0,-.12,0]);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
 // Broken earth patches and a winding, moonlit trail.
 for(let i=0;i<120;i++){let x=(Math.random()-.5)*95,z=(Math.random()-.5)*95;if(Math.abs(x)<4&&z<10&&z>-24)continue;const r=.18+Math.random()*.75;mesh(scene,new THREE.DodecahedronGeometry(r,0),i%4?mats.stone:mats.moss,[x,-.08,z],[1,.17,.8])}
@@ -74,7 +84,7 @@ for(let i=0;i<8;i++){const h=mesh(scene,new THREE.CircleGeometry(7+i*.5,32),haze
 function makeHero(){
  const root=group(scene), model=group(root);
  // Caped wanderer silhouette with fitted coat, layered pauldron, face and hair.
- mesh(model,new THREE.CapsuleGeometry(.39,.66,5,10),mats.cloth,[0,1.22,0]);
+ mesh(model,capsuleGeometry(.39,.66,10,5),mats.cloth,[0,1.22,0]);
  mesh(model,new THREE.SphereGeometry(.43,12,10),mats.red,[0,1.05,-.08],[1,.44,.8]);
  mesh(model,new THREE.CylinderGeometry(.22,.38,.35,8),mats.gold,[0,1.55,0]);
  mesh(model,new THREE.SphereGeometry(.26,18,14),mats.skin,[0,2.03,0]);
@@ -91,8 +101,8 @@ function makeHero(){
  const capeMesh=mesh(model,capeGeo,new THREE.MeshStandardMaterial({color:0x632a32,roughness:1,side:THREE.DoubleSide}),[0,0,0]);capeMesh.castShadow=true;
  const arms=[],legs=[];
  for(const s of [-1,1]){
-  const arm=group(model,s*.42,1.55,0);mesh(arm,new THREE.CapsuleGeometry(.105,.43,4,8),mats.cloth,[0,-.26,0]);mesh(arm,new THREE.SphereGeometry(.13,8,8),mats.gold,[0,-.05,0]);arms.push(arm);
-  const leg=group(model,s*.16,.82,0);mesh(leg,new THREE.CapsuleGeometry(.14,.55,4,8),mats.cloth,[0,-.36,0]);mesh(leg,new THREE.BoxGeometry(.26,.16,.42),mats.bark2,[0,-.72,.08]);legs.push(leg)
+  const arm=group(model,s*.42,1.55,0);mesh(arm,capsuleGeometry(.105,.43,8,4),mats.cloth,[0,-.26,0]);mesh(arm,new THREE.SphereGeometry(.13,8,8),mats.gold,[0,-.05,0]);arms.push(arm);
+  const leg=group(model,s*.16,.82,0);mesh(leg,capsuleGeometry(.14,.55,8,4),mats.cloth,[0,-.36,0]);mesh(leg,new THREE.BoxGeometry(.26,.16,.42),mats.bark2,[0,-.72,.08]);legs.push(leg)
  }
  const sword=group(arms[0],0,-.55,.05);mesh(sword,new THREE.CylinderGeometry(.025,.034,.72,6),mats.steel,[0,-.36,.1]);mesh(sword,new THREE.BoxGeometry(.3,.06,.09),mats.gold,[0,-.08,.1]);mesh(sword,new THREE.CylinderGeometry(.035,.035,.28,6),mats.bark,[0,.08,.1]);
  return {root,model,cape:capeMesh,arms,legs,sword}
@@ -104,10 +114,10 @@ function makeEnemy(type=0){
  const hide=mat(hue),dark=mat(type===2?0x211c2b:0x272b2c),glow=type===2?mats.eye:mats.eyeRed,legs=[];
  if(type===0){
   mesh(body,new THREE.SphereGeometry(.52,12,10),hide,[0,.75,0],[.85,.9,1.45]);mesh(body,new THREE.SphereGeometry(.34,12,10),hide,[0,1.18,.82],[1,1,.95]);mesh(body,new THREE.ConeGeometry(.16,.42,5),dark,[-.2,1.52,.68]);mesh(body,new THREE.ConeGeometry(.16,.42,5),dark,[.2,1.52,.68]);mesh(body,new THREE.SphereGeometry(.055,8,8),glow,[-.13,1.2,1.1]);mesh(body,new THREE.SphereGeometry(.055,8,8),glow,[.13,1.2,1.1]);
-  for(let s of [-1,1])for(let z of [-.52,.53])legs.push(mesh(body,new THREE.CapsuleGeometry(.1,.45,4,7),dark,[s*.28,.34,z]));
+  for(let s of [-1,1])for(let z of [-.52,.53])legs.push(mesh(body,capsuleGeometry(.1,.45,7,4),dark,[s*.28,.34,z]));
  } else {
   mesh(body,new THREE.DodecahedronGeometry(.66,1),hide,[0,1.05,0],[1,1.3,.8]);mesh(body,new THREE.SphereGeometry(.36,12,10),hide,[0,1.95,.05]);mesh(body,new THREE.SphereGeometry(.11,8,8),glow,[-.14,1.98,.34]);mesh(body,new THREE.SphereGeometry(.11,8,8),glow,[.14,1.98,.34]);
-  for(let s of [-1,1]){mesh(body,new THREE.DodecahedronGeometry(.36),hide,[s*.72,1.25,0],[1.3,1.4,.8]);legs.push(mesh(body,new THREE.CapsuleGeometry(.15,.55,4,7),dark,[s*.25,.35,0]));}
+  for(let s of [-1,1]){mesh(body,new THREE.DodecahedronGeometry(.36),hide,[s*.72,1.25,0],[1.3,1.4,.8]);legs.push(mesh(body,capsuleGeometry(.15,.55,7,4),dark,[s*.25,.35,0]));}
  }
  root.scale.setScalar(type===1?1.18:1);
  const angle=Math.random()*Math.PI*2,r=9+Math.random()*12;root.position.set(Math.sin(angle)*r,0,-5-Math.random()*22);
@@ -192,10 +202,10 @@ function update(dt){
  if(dodge>0){dodge-=dt;const dir=moving?move:new THREE.Vector3(Math.sin(hero.root.rotation.y),0,Math.cos(hero.root.rotation.y));hero.root.position.addScaledVector(dir,14*dt)}
  hero.root.position.x=clamp(hero.root.position.x,-39,39);hero.root.position.z=clamp(hero.root.position.z,-47,35);
  if(moving){for(let i=0;i<2;i++)hero.legs[i].rotation.x=Math.sin(time*(sprint?13:9)+i*Math.PI)*.48;hero.arms[0].rotation.x=Math.sin(time*9)*.18;hero.arms[1].rotation.x=-Math.sin(time*9)*.18;hero.cape.rotation.x=Math.sin(time*8)*.07}
- else{hero.legs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,9,dt));hero.arms.forEach((a,i)=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,i?-.08:.1,7,dt));hero.model.position.y=Math.sin(time*2)*.025}
+ else{hero.legs.forEach(l=>l.rotation.x=damp(l.rotation.x,0,9,dt));hero.arms.forEach((a,i)=>a.rotation.x=damp(a.rotation.x,i?-.08:.1,7,dt));hero.model.position.y=Math.sin(time*2)*.025}
  if(attack>0){attack-=dt;const f=1-attack/attackDuration;hero.arms[0].rotation.x=-2.3*Math.sin(f*Math.PI);hero.arms[0].rotation.z=-.65*Math.sin(f*Math.PI);hero.model.rotation.y=.22*Math.sin(f*Math.PI);
   if(!attackHit&&f>.43){attackHit=true;const e=targetEnemy(4.6,-.15);if(e)hurt(e,combo===3?49:29);else burst(hero.root.position.clone().add(new THREE.Vector3(Math.sin(hero.root.rotation.y)*1.6,1.3,Math.cos(hero.root.rotation.y)*1.6)),0xd7d8c8,6,2)}
- }else{hero.model.rotation.y=THREE.MathUtils.damp(hero.model.rotation.y,0,8,dt)}
+ }else{hero.model.rotation.y=damp(hero.model.rotation.y,0,8,dt)}
  const p=hero.root.position;
  for(const e of enemies){
   if(e.dead)continue;e.cd-=dt;e.hit=Math.max(0,e.hit-dt);e.phase+=dt*4;
@@ -222,7 +232,7 @@ function render(){
  warm.position.set(p.x+3,3,p.z-3);renderer.render(scene,camera)
 }
 render();updateHud();
-$('start').onclick=()=>{$('overlay').style.opacity='0';setTimeout(()=>$('overlay').remove(),600);started=true;renderer.domElement.requestPointerLock?.();toast('THE HUNT BEGINS')};
+$('start').onclick=()=>{$('overlay').style.opacity='0';setTimeout(()=>$('overlay').remove(),600);started=true;toast('THE HUNT BEGINS')};
 </script>
 </body>
 </html>
